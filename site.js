@@ -148,15 +148,42 @@ const sketchProgrammes = [
       ]],
     ];
 
+// Keep the list position with its history entry when opening a detail page.
+window.history.scrollRestoration = 'manual';
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link.matches('[data-return-to-catalog]') && window.history.state?.catalogOrigin) {
+    event.preventDefault();
+    window.history.back();
+    return;
+  }
+  if (link.hash === location.hash) return;
+  window.history.replaceState({...window.history.state, scrollY: window.scrollY}, '');
+});
+
 function render() {
   const oldRoutes = {purga:'show/purga', 'show-0047':'show/00447'};
   const hash = location.hash.slice(1) || 'home';
   const [route, id, section] = (Object.hasOwn(oldRoutes, hash) ? oldRoutes[hash] : hash).split('/');
+  const catalogRoute = ['repertoire', 'archive', 'repertoire-pitching'].includes(route);
+  const previousTabs = page.querySelector('.tabs');
+  const tabTop = catalogRoute && previousTabs ? previousTabs.getBoundingClientRect().top : null;
+  const focusTab = previousTabs?.contains(document.activeElement);
+  page.style.minHeight = '';
   const show = Object.hasOwn(shows, id) ? shows[id] : null;
   const person = Object.hasOwn(people, id) ? people[id] : null;
   const article = Object.hasOwn(news, id) ? news[id] : null;
-  if (route === 'show' && show) page.innerHTML = showPage(show, id);
-  else if (['repertoire', 'archive', 'repertoire-pitching'].includes(route)) catalog(route);
+  if (route === 'show' && show) {
+    const catalogOrigin = previousTabs?.querySelector('[aria-current]').hash;
+    if (catalogOrigin) window.history.replaceState({...window.history.state, catalogOrigin}, '');
+    page.innerHTML = showPage(show, id);
+    if (window.history.state?.catalogOrigin) {
+      page.firstElementChild.href = window.history.state.catalogOrigin;
+      page.firstElementChild.dataset.returnToCatalog = '';
+    }
+  }
+  else if (catalogRoute) catalog(route);
   else if (route === 'afisha') page.innerHTML = title('Афиша') + events.map(eventLine).join('');
   else if (route === 'pitching-tickets') {
     const today = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Moscow'});
@@ -245,9 +272,22 @@ function render() {
     }, {threshold: 0.08});
     observer.observe(history);
   }
-  window.scrollTo(0, 0);
-  page.focus({preventScroll:true});
-  if (section === 'schedule') document.querySelector('#schedule')?.scrollIntoView();
+  const savedY = window.history.state?.scrollY;
+  if (catalogRoute && (tabTop !== null || savedY != null)) {
+    const tabs = page.querySelector('.tabs');
+    const shift = savedY != null ? savedY - window.scrollY : tabs.getBoundingClientRect().top - tabTop;
+    const targetY = window.scrollY + shift;
+    // Even a short list must leave enough space below the tabs to keep them in place.
+    const minHeight = Math.ceil(window.innerHeight + shift - page.getBoundingClientRect().top);
+    if (minHeight > page.offsetHeight) page.style.minHeight = minHeight + 'px';
+    window.scrollTo(0, targetY);
+    if (focusTab) tabs.querySelector('[aria-current]').focus({preventScroll:true});
+  } else {
+    page.focus({preventScroll:true});
+    if (savedY != null) window.scrollTo(0, savedY);
+    else if (section === 'schedule') page.querySelector('#schedule')?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }
 }
 window.addEventListener('hashchange', render);
 render();
