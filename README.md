@@ -1,5 +1,7 @@
 # Brusnikin Workshop
 
+We built this website during the «Креаторы и кодеры» hackathon in response to Brusnikin Workshop’s brief to rethink the site navigation and prototype a dedicated section for its annual Pitching festival.
+
 Visitors can browse the theatre’s repertoire, find upcoming performances and submit a partnership request. Staff use a private dashboard to review requests and add, reschedule or cancel performances. [Visit the website](https://yonosomu.github.io/brusnikin-site/).
 
 ## Architecture
