@@ -1,0 +1,19 @@
+[Unit]
+Description=Brusnikin public API
+After=network.target
+
+[Service]
+User=brusnikin
+Group=brusnikin
+WorkingDirectory=/opt/brusnikin
+ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:8091 --workers 2 api:app
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/brusnikin
+
+[Install]
+WantedBy=multi-user.target

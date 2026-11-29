@@ -1,6 +1,69 @@
 const page = document.querySelector('#page');
 const menu = document.querySelector('#navigation');
-const {shows, events, people, news, contacts} = CONTENT;
+const {shows, people, news, contacts} = CONTENT;
+const api = 'https://45.92.143.94/api';
+const scheduleRoutes = new Set(['home', 'afisha', 'show', 'repertoire', 'archive', 'repertoire-pitching', 'pitching-tickets']);
+let events = null;
+let schedulePending = false;
+
+async function loadSchedule() {
+  if (schedulePending) return;
+  schedulePending = true;
+  let failed = false;
+  try {
+    const response = await fetch(api + '/performances', {signal: AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error();
+    events = await response.json();
+  } catch {
+    failed = true;
+  } finally {
+    schedulePending = false;
+  }
+  if (!page.querySelector('[data-schedule-loading]')) return;
+  if (failed) {
+    page.innerHTML = '<p role="status">Не удалось загрузить расписание.</p><button class="button">Повторить</button>';
+    page.querySelector('button').addEventListener('click', render);
+    return;
+  }
+  render();
+}
+
+async function submitApplication(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  if (button.disabled) return;
+  const status = form.querySelector('[role="status"]');
+  const fields = Object.fromEntries(new FormData(form));
+  const fingerprint = JSON.stringify(fields);
+  if (form.dataset.payload !== fingerprint) {
+    form.dataset.payload = fingerprint;
+    form.dataset.token = crypto.randomUUID();
+  }
+  button.disabled = true;
+  status.textContent = 'Отправляем заявку…';
+  try {
+    const response = await fetch(api + '/partner-requests', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...fields, token: form.dataset.token}), signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) {
+      const messages = {
+        429: 'Много отправок подряд. Попробуйте через минуту.',
+        422: 'Проверьте имя, контактный email и сообщение.'
+      };
+      status.textContent = messages[response.status] || 'Не удалось подтвердить отправку. Попробуйте ещё раз.';
+      return;
+    }
+    const receipt = await response.json();
+    form.replaceChildren(status);
+    status.textContent = 'Заявка №' + receipt.id + ' принята.';
+  } catch {
+    status.textContent = 'Не удалось подтвердить отправку. Попробуйте ещё раз.';
+  } finally {
+    button.disabled = false;
+  }
+}
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 document.querySelector('#menu-contacts').innerHTML = contacts.map(({name, text}) => {
   const lines = text.split(/\s*\r?\n\s*/).filter(Boolean);
@@ -63,12 +126,12 @@ function fillHomePremiere() {
   const spot = page.querySelector('#home-premiere');
   const heroImage = page.querySelector('#home-show-image');
   const today = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Moscow'});
-  const upcoming = events.filter(event => event.release_date >= today)
+  const upcoming = (events || []).filter(event => event.release_date >= today)
     .sort((a, b) => (a.release_date + a.time).localeCompare(b.release_date + b.time));
   const featured = upcoming.find(event => event.id === 'bulkin' && shows[event.id])
     || upcoming.find(event => event.premiere && shows[event.id])
     || upcoming.find(event => shows[event.id]);
-  if (!featured) return;
+  if (!featured) { spot.textContent = 'Новые показы скоро появятся.'; return; }
   const show = shows[featured.id];
   const photo = show.image || show.preview;
   if (photo) {
@@ -170,6 +233,11 @@ function render() {
   const oldRoutes = {purga:'show/purga', 'show-0047':'show/00447'};
   const hash = location.hash.slice(1) || 'home';
   const [route, id, section] = (Object.hasOwn(oldRoutes, hash) ? oldRoutes[hash] : hash).split('/');
+  if (events === null && scheduleRoutes.has(route)) {
+    page.innerHTML = '<p data-schedule-loading role="status">Загружаем расписание…</p>';
+    loadSchedule();
+    return;
+  }
   const catalogRoute = ['repertoire', 'archive', 'repertoire-pitching'].includes(route);
   const previousTabs = page.querySelector('.tabs');
   const tabTop = catalogRoute && previousTabs ? previousTabs.getBoundingClientRect().top : null;
@@ -188,7 +256,7 @@ function render() {
     }
   }
   else if (catalogRoute) catalog(route);
-  else if (route === 'afisha') page.innerHTML = title('Афиша') + events.map(eventLine).join('');
+  else if (route === 'afisha') page.innerHTML = title('Афиша') + (events.map(eventLine).join('') || '<p>Новые показы скоро появятся.</p>');
   else if (route === 'pitching-tickets') {
     const today = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Moscow'});
     const festivalEvents = events.filter(event =>
@@ -259,12 +327,7 @@ function render() {
     if (route === 'home' || !supported.includes(route)) fillHomePremiere();
     if (route === 'partners' && CONTENT.groupPhoto) page.querySelector('.wide-photo').src = CONTENT.groupPhoto;
   }
-  page.querySelector('form')?.addEventListener('submit', event => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const body = [data.get('name'), data.get('org'), data.get('email'), '', data.get('message')].join('\n');
-    location.href = 'mailto:prbrusnikintsy@yandex.ru?subject=' + encodeURIComponent('Сотрудничество') + '&body=' + encodeURIComponent(body);
-  });
+  page.querySelector('form')?.addEventListener('submit', submitApplication);
   const history = page.querySelector('.home-history');
   if (history && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     history.classList.add('history-ready');

@@ -1,0 +1,24 @@
+map $request_method $submission_ip {
+    default "";
+    POST $binary_remote_addr;
+}
+limit_req_zone $submission_ip zone=brusnikin_requests:1m rate=3r/m;
+
+server {
+    listen 443 ssl;
+    server_name 45.92.143.94;
+    ssl_certificate /etc/letsencrypt/live/brusnikin-api/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/brusnikin-api/privkey.pem;
+    client_max_body_size 64k;
+    location /api/ {
+        add_header Access-Control-Allow-Origin "https://yonosomu.github.io" always;
+        add_header Access-Control-Allow-Methods "GET, POST, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type" always;
+        add_header Cache-Control "no-store" always;
+        if ($request_method = OPTIONS) { return 204; }
+        limit_req zone=brusnikin_requests burst=6 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8091;
+    }
+    location / { return 404; }
+}

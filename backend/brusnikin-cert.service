@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew Brusnikin API certificate
+
+[Service]
+Type=oneshot
+ExecStart=/opt/brusnikin/certbot/bin/certbot renew --cert-name brusnikin-api --quiet --deploy-hook "systemctl reload nginx"

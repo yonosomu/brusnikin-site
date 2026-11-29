@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS request_receipts (
+    token TEXT PRIMARY KEY NOT NULL,
+    request_id INTEGER NOT NULL UNIQUE REFERENCES partner_requests(id) ON DELETE CASCADE
+);

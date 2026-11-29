@@ -1,0 +1,10 @@
+[Unit]
+Description=Check API certificate twice daily
+
+[Timer]
+OnCalendar=*-*-* 00,12:20:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

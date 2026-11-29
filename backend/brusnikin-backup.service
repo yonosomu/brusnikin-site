@@ -1,0 +1,17 @@
+[Unit]
+Description=Back up the Brusnikin SQLite database to Backblaze B2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=brusnikin
+Group=brusnikin
+EnvironmentFile=/etc/brusnikin/backup.env
+ExecStart=/opt/brusnikin/venv/bin/python /opt/brusnikin/backup.py
+TimeoutStartSec=5min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
