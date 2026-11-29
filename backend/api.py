@@ -60,3 +60,7 @@ def submit():
                                VALUES (:name,:org,:email,:message)""", values)
         db.execute("INSERT INTO request_receipts VALUES (?,?)", (token, cursor.lastrowid))
         return jsonify(id=cursor.lastrowid), 201
+
+
+from admin import setup
+setup(app, connect)

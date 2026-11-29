@@ -5,6 +5,7 @@ After=network.target
 [Service]
 User=brusnikin
 Group=brusnikin
+EnvironmentFile=/etc/brusnikin/admin.env
 WorkingDirectory=/opt/brusnikin
 ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:8091 --workers 2 api:app
 Restart=on-failure
