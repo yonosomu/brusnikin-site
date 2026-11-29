@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская Брусникина</title>
+<link rel="stylesheet" href="style.css?v=original-home-28">
+<script defer src="content.js?v=original-home-28"></script>
+<script defer src="site.js?v=original-home-28"></script>
+</head>
+<body>
+<header><a class="logo" href="#home">МАСТЕРСКАЯ<br>БРУСНИКИНА</a><button id="menu" aria-label="Открыть меню">☰</button></header>
+<dialog id="navigation"><div class="menu-head"><a class="logo" href="#home">МАСТЕРСКАЯ<br>БРУСНИКИНА</a><button id="close" aria-label="Закрыть меню">×</button></div><nav><a href="#home">Главная</a><a href="#afisha">Афиша</a><a href="#repertoire">Репертуар</a><a href="#pitching">Питчинг</a><a href="#team">Команда</a><a href="#partners">Партнёрам</a><hr><a href="https://t.me/brusnikintsy">Telegram ↗</a><a href="https://vk.com/brusnikintsy">VK ↗</a></nav><section class="menu-contacts" aria-labelledby="menu-contacts-title"><h2 id="menu-contacts-title">Контакты</h2><div id="menu-contacts"></div></section></dialog>
+<main id="page" tabindex="-1"></main>
+<template id="home"><div class="hero"><img id="home-show-image" src="media/hero.webp" alt=""><h1>ТЕАТР<br>КАК<br>ПРОЦЕСС</h1></div><p>Спектакли. Питчинг.<br>Люди.</p><a class="row" href="#afisha"><h2>Ближайшие спектакли</h2><span aria-hidden="true">→</span></a><div id="home-premiere"></div><a class="red-panel row" href="#pitching"><div><h2>Питчинг</h2>Идеи, которые становятся спектаклями</div><span>→</span></a>
+<a class="row" href="#archive"><h2>Архив постановок</h2><span aria-hidden="true">→</span></a>
+<section class="home-history" aria-labelledby="home-history-title">
+<p class="history-label">О ТЕАТРЕ</p>
+<h2 id="home-history-title">Как появилась Мастерская</h2>
+<div class="history-layout"><p class="history-year">2015</p><div class="history-copy">
+<p>Мастерская Брусникина выросла из актёрского курса Дмитрия Брусникина в Школе-студии МХАТ. В 2015 году на основе курса появился независимый московский театр.</p>
+<p>В разные годы с Мастерской работали Максим Диденко, Константин Богомолов, Юрий Квятковский, Марина Брусникина и Юрий Муравицкий. Внутри труппы выросло своё поколение режиссёров, среди них Алексей Мартынов, Сергей Карабань и Алиса Кретова.</p>
+<p>Сегодня Мастерская объединяет несколько поколений артистов. Театр сотрудничает с «Практикой», Пространством «Внутри» и Арт-платформой в Новом Манеже.</p>
+<a class="row" href="#team">Познакомиться с командой <span aria-hidden="true">→</span></a>
+</div></div></section></template>
+<template id="pitching"><div class="pitch-hero"><strong>ПИТЧИНГ</strong><h1>Идея становится спектаклем</h1><p>История эскизов, режиссёров и постановок, созданных в рамках Питчинга.</p><a class="button dark" href="#pitching-tickets">Билеты на Питчинг →</a></div><a class="row" href="#history">История Питчинга <span>→</span></a><a class="row" href="#sketches">Эскизы <span>→</span></a></template>
+<template id="partners"><h1>Партнёрам</h1><p>Станьте частью Мастерской. Поддержите театр, который говорит о важном.</p><img class="wide-photo" src="media/space.webp" alt="Театральная площадка"><h2>Форматы сотрудничества</h2><ul><li>Финансовая поддержка</li><li>Площадки для спектаклей и репетиций</li><li>Партнёрство в событиях</li></ul><a class="button dark" href="#application">Заполнить заявку →</a></template>
+<template id="application"><a href="#partners">← Партнёрам</a><h1>Заявка на сотрудничество</h1><p>Расскажите о вашей идее.</p><form><label>Имя<input name="name" required></label><label>Организация<input name="org"></label><label>Контактный email<input name="email" type="email" required></label><label>Сообщение<textarea name="message" required></textarea></label><button class="button">Подготовить письмо</button></form></template>
+</body>
+</html>
