@@ -37,7 +37,12 @@ const showTile = ([id, show]) => {
 
 document.querySelector('#menu').addEventListener('click', () => menu.showModal());
 document.querySelector('#close').addEventListener('click', () => menu.close());
-menu.addEventListener('click', event => { if (event.target.closest('a')) menu.close(); });
+menu.addEventListener('click', event => {
+  const target = event.target;
+  if (target === menu || target.matches('nav, .menu-head') || target.closest('a')) {
+    menu.close();
+  }
+});
 
 function showPage(show, id) {
   const schedule = events.filter(event => event.id === id);
