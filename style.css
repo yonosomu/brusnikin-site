@@ -41,7 +41,7 @@
 #page > .row[href="#archive"]{display:inline-flex;justify-content:flex-start;gap:10px;min-height:44px;padding:8px 0;border:0;font-weight:600}
 #page > .row[href="#archive"] h2{font-size:clamp(16px,2vw,19px);letter-spacing:-.02em}
 #page > .row[href="#archive"] span:last-child{font-size:17px}
-.home-history{border:1px solid var(--ink);margin-top:24px;padding:clamp(24px,5vw,64px) clamp(14px,3vw,36px) 20px;transition:opacity .55s ease,transform .55s ease}
+.home-history{margin-top:24px;padding:clamp(24px,5vw,64px) clamp(14px,3vw,36px) 20px;transition:opacity .55s ease,transform .55s ease}
 .history-ready:not(:focus-within){opacity:0;transform:translateY(22px)}
 .history-label{font-size:13px;font-weight:800;letter-spacing:.08em}
 .home-history h2{font-size:clamp(36px,6vw,77px)}
