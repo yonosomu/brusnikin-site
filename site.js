@@ -26,7 +26,7 @@ const eventLine = event => '<article class="event"><div><strong>' + escape(date(
 const showTile = ([id, show]) => {
   const dates = [...new Set(events.filter(event => event.id === id).map(event => event.release_date))].sort();
   const schedule = dates.length
-    ? '<strong class="catalog-dates">' + dates.map(value => '<time datetime="' + escape(value) + '">' + escape(date(value)) + '</time>').join(' · ') + '</strong>'
+    ? '<strong class="catalog-dates">' + dates.map(value => '<time datetime="' + escape(value) + '">' + escape(date(value)) + '</time>').join(' ') + '</strong>'
     : '<span class="catalog-no-dates">' + (show.archive ? 'В архиве' : 'Даты уточняются') + '</span>';
   const direction = show.directors.length ? (show.directors.length > 1 ? 'Режиссёры — ' : 'Режиссёр — ') + show.directors.join(', ') : 'Режиссёр не указан';
   return '<a class="catalog-row" href="' + escape(showLink(id)) + '">' +
@@ -102,6 +102,7 @@ function catalog(route) {
     const matches = list.filter(([, show]) => (show.name + ' ' + show.directors.join(' ')).toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
     output.innerHTML = matches.map(showTile).join('') || '<p role="status">Спектакли не найдены.</p>';
   }
+  search.value = window.history.state?.catalogQuery || '';
   search.addEventListener('input', filter);
   filter();
 }
@@ -159,7 +160,10 @@ document.addEventListener('click', event => {
     return;
   }
   if (link.hash === location.hash) return;
-  window.history.replaceState({...window.history.state, scrollY: window.scrollY}, '');
+  const state = {...window.history.state, scrollY: window.scrollY};
+  const search = page.querySelector('.search input');
+  if (search) state.catalogQuery = search.value;
+  window.history.replaceState(state, '');
 });
 
 function render() {
